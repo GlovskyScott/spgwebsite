@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light" />
 <title>Scott Glovsky</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" />
@@ -48,7 +49,7 @@
 
   * { box-sizing: border-box; }
 
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; color-scheme: only light; }
 
   body {
     margin: 0;
@@ -538,6 +539,49 @@
   }
   footer .copy .pass { color: var(--coral); }
 
+  /* ---------- Coverage meter → CTA (persistent) ---------- */
+  .coverage {
+    position: fixed; right: 22px; bottom: 22px; z-index: 60;
+    display: none; align-items: center;
+    background: #14291F; color: #F4EDE0;
+    border: 1px solid rgba(244, 237, 224, 0.16);
+    border-radius: 999px;
+    padding: 8px;
+    box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+    font-family: var(--mono);
+  }
+  .coverage.on { display: flex; }
+  .cov-ring { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+  .cov-ring svg { width: 44px; height: 44px; transform: rotate(-90deg); display: block; }
+  .cov-ring .cov-bg { fill: none; stroke: rgba(244, 237, 224, 0.18); stroke-width: 4; }
+  .cov-ring .cov-fg {
+    fill: none; stroke: var(--coral); stroke-width: 4; stroke-linecap: round;
+    transition: stroke-dashoffset 0.12s linear;
+  }
+  .cov-pct {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #F4EDE0;
+  }
+  .cov-cta {
+    display: flex; align-items: center; gap: 12px;
+    max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+    transition: max-width 0.55s ease, opacity 0.4s ease, margin-left 0.4s ease;
+  }
+  .coverage.done .cov-cta { max-width: min(62vw, 360px); margin-left: 14px; opacity: 1; }
+  .cov-msg { font-size: 12.5px; color: #F4EDE0; }
+  .cov-btn {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
+    text-decoration: none; white-space: nowrap;
+    background: var(--coral); color: #fff6f1; font-weight: 700;
+    padding: 9px 14px; border-radius: 999px; margin-right: 4px;
+    transition: background 0.18s ease;
+  }
+  .cov-btn:hover { background: var(--coral-2); }
+  @media (max-width: 480px) {
+    .coverage { right: 14px; bottom: 14px; }
+    .coverage.done .cov-msg { display: none; }
+  }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; gap: 40px; }
@@ -554,6 +598,7 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .statband .stat { opacity: 1; transform: none; }
+    .cov-fg, .cov-cta { transition: none; }
   }
 </style>
 </head>
@@ -877,10 +922,25 @@
         <a class="btn primary" href="https://www.linkedin.com/in/scottglovsky/" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn" href="Scott%20Glovsky%20Resume%20PDF.pdf" target="_blank" rel="noopener">Résumé</a>
         <a class="btn" href="https://github.com/GlovskyScott" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="mailto:Scott@Glovsky.io?subject=Let%27s%20connect">Email</a>
       </div>
       <p class="copy">© 2026 glovsky.io &nbsp;·&nbsp; <span class="pass">all suites passing</span></p>
     </div>
   </footer>
+
+  <div class="coverage" id="coverage">
+    <div class="cov-ring">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="cov-bg" cx="22" cy="22" r="20"></circle>
+        <circle class="cov-fg" id="covArc" cx="22" cy="22" r="20" stroke-dasharray="125.66" stroke-dashoffset="125.66"></circle>
+      </svg>
+      <span class="cov-pct" id="covPct">0%</span>
+    </div>
+    <div class="cov-cta">
+      <span class="cov-msg">Ready to take the next step?</span>
+      <a class="cov-btn" href="mailto:Scott@Glovsky.io?subject=Let%27s%20connect">Email me</a>
+    </div>
+  </div>
 
   <script>
   (function () {
@@ -1002,6 +1062,34 @@
         window.addEventListener('resize', spineRender);
         spineRender();
       }
+    }
+
+    /* ---- Persistent coverage meter → CTA ---- */
+    var cov = document.getElementById('coverage');
+    if (cov) {
+      var arc = document.getElementById('covArc');
+      var pct = document.getElementById('covPct');
+      var CIRC = 2 * Math.PI * 20; // r = 20
+      arc.setAttribute('stroke-dasharray', CIRC.toFixed(2));
+      cov.classList.add('on');
+      var cTick = false;
+      function covRender() {
+        cTick = false;
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        var p = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 1;
+        arc.style.strokeDashoffset = (CIRC * (1 - p)).toFixed(2);
+        if (p >= 0.995) {
+          cov.classList.add('done');
+          pct.textContent = '✓';
+        } else {
+          cov.classList.remove('done');
+          pct.textContent = Math.round(p * 100) + '%';
+        }
+      }
+      function onCov() { if (!cTick) { cTick = true; requestAnimationFrame(covRender); } }
+      window.addEventListener('scroll', onCov, { passive: true });
+      window.addEventListener('resize', covRender);
+      covRender();
     }
   })();
   </script>
