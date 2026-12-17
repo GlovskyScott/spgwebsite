@@ -548,9 +548,10 @@
   }
   footer .copy .pass { color: var(--coral); }
 
-  /* ---------- Coverage meter → CTA (persistent) ---------- */
+  /* ---------- Coverage meter → floating CTA (travels + docks) ---------- */
   .coverage {
-    position: fixed; right: 22px; bottom: 22px; z-index: 60;
+    position: fixed;
+    left: 50%; bottom: 22px; z-index: 60;
     display: none; align-items: center;
     background: #14291F; color: #F4EDE0;
     border: 1px solid rgba(244, 237, 224, 0.16);
@@ -558,8 +559,20 @@
     padding: 8px;
     box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
     font-family: var(--mono);
+    /* collapsed: parked at bottom-right */
+    transform: translateX(calc(50vw - 100% - 22px));
+    transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+                bottom 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+                box-shadow 0.4s ease;
+    will-change: transform, bottom;
   }
   .coverage.on { display: flex; }
+  /* docked: centered in the gap just above the footer, expanded to the CTA */
+  .coverage.docked {
+    transform: translateX(-50%);
+    bottom: var(--dock-bottom, 150px);
+    box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.6);
+  }
   .cov-ring { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
   .cov-ring svg { width: 44px; height: 44px; transform: rotate(-90deg); display: block; }
   .cov-ring .cov-bg { fill: none; stroke: rgba(244, 237, 224, 0.18); stroke-width: 4; }
@@ -576,7 +589,7 @@
     max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap;
     transition: max-width 0.55s ease, opacity 0.4s ease, margin-left 0.4s ease;
   }
-  .coverage.done .cov-cta { max-width: min(62vw, 360px); margin-left: 14px; opacity: 1; }
+  .coverage.docked .cov-cta { max-width: min(74vw, 380px); margin-left: 14px; opacity: 1; }
   .cov-msg { font-size: 12.5px; color: #F4EDE0; }
   .cov-btn {
     font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
@@ -586,9 +599,10 @@
     transition: background 0.18s ease;
   }
   .cov-btn:hover { background: var(--coral-2); }
-  @media (max-width: 480px) {
-    .coverage { right: 14px; bottom: 14px; }
-    .coverage.done .cov-msg { display: none; }
+  /* the open space the badge docks into, between Education and the footer */
+  .cta-dock { height: clamp(96px, 15vh, 160px); }
+  @media (max-width: 560px) {
+    .coverage.docked .cov-msg { display: none; }
   }
 
   /* ---------- Responsive ---------- */
@@ -607,7 +621,7 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .statband .stat { opacity: 1; transform: none; }
-    .cov-fg, .cov-cta { transition: none; }
+    .coverage, .cov-fg, .cov-cta { transition: none; }
   }
 </style>
 </head>
@@ -939,13 +953,14 @@
     </div>
   </section>
 
+  <div class="cta-dock" id="ctaDock" aria-hidden="true"></div>
+
   <footer>
     <div class="wrap">
       <div class="cta-row">
         <a class="btn primary" href="https://www.linkedin.com/in/scottglovsky/" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn" href="Scott%20Glovsky%20Resume%20PDF.pdf" target="_blank" rel="noopener">Résumé</a>
         <a class="btn" href="https://github.com/GlovskyScott" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href="mailto:Scott@Glovsky.io?subject=Let%27s%20connect">Email</a>
       </div>
       <p class="copy">© 2026 glovsky.io &nbsp;·&nbsp; <span class="pass">all suites passing</span></p>
     </div>
@@ -1087,7 +1102,7 @@
       }
     }
 
-    /* ---- Persistent coverage meter → CTA ---- */
+    /* ---- Coverage meter → floating CTA that docks in the gap ---- */
     var cov = document.getElementById('coverage');
     if (cov) {
       var arc = document.getElementById('covArc');
@@ -1095,23 +1110,36 @@
       var CIRC = 2 * Math.PI * 20; // r = 20
       arc.setAttribute('stroke-dasharray', CIRC.toFixed(2));
       cov.classList.add('on');
+
+      // park the docked position in the gap just above the footer
+      function setDockBottom() {
+        var footer = document.querySelector('footer');
+        var fh = footer ? footer.offsetHeight : 180;
+        cov.style.setProperty('--dock-bottom', (fh + 30) + 'px');
+      }
+      setDockBottom();
+
+      // direction-aware hysteresis (px from the bottom of the page):
+      // dock as you approach the bottom, release after a short scroll back up.
+      var ENGAGE = 300, RELEASE = 140;
+      var prevY = window.scrollY;
       var cTick = false;
       function covRender() {
         cTick = false;
         var max = document.documentElement.scrollHeight - window.innerHeight;
-        var p = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 1;
+        var y = window.scrollY;
+        var p = max > 0 ? Math.min(Math.max(y / max, 0), 1) : 1;
+        var dist = max - y;
+        var goingUp = y < prevY;
+        if (!goingUp && dist <= ENGAGE) cov.classList.add('docked');
+        else if (goingUp && dist >= RELEASE) cov.classList.remove('docked');
+        prevY = y;
         arc.style.strokeDashoffset = (CIRC * (1 - p)).toFixed(2);
-        if (p >= 0.995) {
-          cov.classList.add('done');
-          pct.textContent = '✓';
-        } else {
-          cov.classList.remove('done');
-          pct.textContent = Math.round(p * 100) + '%';
-        }
+        pct.textContent = cov.classList.contains('docked') ? '✓' : (Math.round(p * 100) + '%');
       }
       function onCov() { if (!cTick) { cTick = true; requestAnimationFrame(covRender); } }
       window.addEventListener('scroll', onCov, { passive: true });
-      window.addEventListener('resize', covRender);
+      window.addEventListener('resize', function () { setDockBottom(); covRender(); });
       covRender();
     }
   })();
