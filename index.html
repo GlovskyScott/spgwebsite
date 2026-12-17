@@ -370,49 +370,32 @@
   .about p { color: var(--muted); max-width: 68ch; margin: 0 0 18px; font-size: 18px; }
   .about p strong { color: var(--heading); font-weight: 600; }
 
-  /* ---------- Skills ---------- */
-  .skill-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .skill-card {
-    background: var(--cream-2);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 26px;
+  /* ---------- Skills: coverage matrix ---------- */
+  .matrix { border-top: 1px solid var(--line); }
+  .mx-row {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 30px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
   }
-  .skill-card h3 {
+  .mx-cat {
     font-family: var(--mono);
     font-size: 12.5px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--coral);
-    margin: 0 0 18px;
+    padding-top: 2px;
   }
-  .tags { display: flex; flex-wrap: wrap; gap: 9px; }
-  .tag {
-    font-family: var(--mono);
-    font-size: 12.5px;
-    color: var(--text);
-    background: var(--cream-3);
-    border: 1px solid var(--line);
-    padding: 7px 12px;
-    border-radius: 7px;
+  .mx-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 11px 20px;
   }
-  .tag:hover { border-color: var(--coral); color: var(--coral); }
-
-  .expertise {
-    margin-top: 22px;
-    columns: 3;
-    column-gap: 22px;
-  }
-  .expertise .item {
-    break-inside: avoid;
-    background: var(--cream-2);
-    border: 1px solid var(--line);
-    border-left: 2px solid var(--coral);
-    border-radius: 8px;
-    padding: 13px 15px;
-    margin-bottom: 12px;
-    font-size: 14.5px;
-    color: var(--text);
+  .mx-cell { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text); }
+  .mx-cell .d { width: 7px; height: 7px; border-radius: 2px; background: var(--coral); flex-shrink: 0; }
+  @media (max-width: 860px) {
+    .mx-row { grid-template-columns: 1fr; gap: 14px; }
   }
 
   /* ---------- Experience timeline ---------- */
@@ -609,8 +592,6 @@
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; gap: 40px; }
     .stats { grid-template-columns: repeat(2, 1fr); }
-    .skill-groups { grid-template-columns: 1fr; }
-    .expertise { columns: 1; }
     .role { grid-template-columns: 1fr; gap: 18px; }
     .quotes { grid-template-columns: 1fr; }
     .edu-grid { grid-template-columns: 1fr; }
@@ -733,42 +714,68 @@
       <div class="wrap">
         <p class="eyebrow">Capabilities</p>
         <h2>Tools &amp; testing.</h2>
-        <div class="skill-groups">
-          <div class="skill-card">
-            <h3>Automation &amp; Tooling</h3>
-            <div class="tags">
-              <span class="tag">Python</span><span class="tag">Pytest</span><span class="tag">C#</span>
-              <span class="tag">MSTest</span><span class="tag">.NET 10</span><span class="tag">Selenium</span>
-              <span class="tag">Appium</span><span class="tag">Postman / Newman</span><span class="tag">Jenkins</span>
-              <span class="tag">Docker</span><span class="tag">Git</span><span class="tag">Azure DevOps</span>
-              <span class="tag">JIRA</span><span class="tag">Zephyr</span><span class="tag">TestRail</span>
-              <span class="tag">Charles Proxy</span><span class="tag">SQL</span><span class="tag">Claude / AI agents</span>
+        <div class="matrix">
+          <div class="mx-row">
+            <div class="mx-cat">Automation &amp; Tooling</div>
+            <div class="mx-cells">
+              <div class="mx-cell"><span class="d"></span>Python</div>
+              <div class="mx-cell"><span class="d"></span>Pytest</div>
+              <div class="mx-cell"><span class="d"></span>C#</div>
+              <div class="mx-cell"><span class="d"></span>MSTest</div>
+              <div class="mx-cell"><span class="d"></span>.NET 10</div>
+              <div class="mx-cell"><span class="d"></span>Selenium</div>
+              <div class="mx-cell"><span class="d"></span>Appium</div>
+              <div class="mx-cell"><span class="d"></span>Postman / Newman</div>
+              <div class="mx-cell"><span class="d"></span>Jenkins</div>
+              <div class="mx-cell"><span class="d"></span>Docker</div>
+              <div class="mx-cell"><span class="d"></span>Git</div>
+              <div class="mx-cell"><span class="d"></span>Azure DevOps</div>
+              <div class="mx-cell"><span class="d"></span>JIRA</div>
+              <div class="mx-cell"><span class="d"></span>Zephyr</div>
+              <div class="mx-cell"><span class="d"></span>TestRail</div>
+              <div class="mx-cell"><span class="d"></span>Charles Proxy</div>
+              <div class="mx-cell"><span class="d"></span>SQL</div>
+              <div class="mx-cell"><span class="d"></span>Claude / AI agents</div>
             </div>
           </div>
-          <div class="skill-card">
-            <h3>Testing &amp; Platforms</h3>
-            <div class="tags">
-              <span class="tag">iOS / Android</span><span class="tag">System Integration</span><span class="tag">Regression</span>
-              <span class="tag">Black / Gray Box</span><span class="tag">Firmware</span><span class="tag">API</span>
-              <span class="tag">Database</span><span class="tag">Accessibility</span><span class="tag">BrowserStack</span>
-              <span class="tag">Sauce Labs</span><span class="tag">Perfecto</span><span class="tag">Firebase</span>
+          <div class="mx-row">
+            <div class="mx-cat">Testing &amp; Platforms</div>
+            <div class="mx-cells">
+              <div class="mx-cell"><span class="d"></span>iOS / Android</div>
+              <div class="mx-cell"><span class="d"></span>System Integration</div>
+              <div class="mx-cell"><span class="d"></span>Regression</div>
+              <div class="mx-cell"><span class="d"></span>Black / Gray Box</div>
+              <div class="mx-cell"><span class="d"></span>Firmware</div>
+              <div class="mx-cell"><span class="d"></span>API</div>
+              <div class="mx-cell"><span class="d"></span>Database</div>
+              <div class="mx-cell"><span class="d"></span>Accessibility</div>
+              <div class="mx-cell"><span class="d"></span>BrowserStack</div>
+              <div class="mx-cell"><span class="d"></span>Sauce Labs</div>
+              <div class="mx-cell"><span class="d"></span>Perfecto</div>
+              <div class="mx-cell"><span class="d"></span>Firebase</div>
             </div>
           </div>
-        </div>
-
-        <div class="expertise">
-          <div class="item">Regulated Gaming QA (GLI-33)</div>
-          <div class="item">KYC &amp; Age Verification</div>
-          <div class="item">Responsible Gaming</div>
-          <div class="item">Geolocation Compliance</div>
-          <div class="item">ISO 13485</div>
-          <div class="item">Risk Analysis &amp; Release Sign-off</div>
-          <div class="item">Test Strategy &amp; Planning</div>
-          <div class="item">Team Mentorship</div>
-          <div class="item">Agile &amp; Scrum</div>
-          <div class="item">AI Agent Development</div>
-          <div class="item">Firmware Validation</div>
-          <div class="item">Cross-functional Collaboration</div>
+          <div class="mx-row">
+            <div class="mx-cat">Regulatory &amp; Compliance</div>
+            <div class="mx-cells">
+              <div class="mx-cell"><span class="d"></span>GLI-33</div>
+              <div class="mx-cell"><span class="d"></span>KYC &amp; Age Verification</div>
+              <div class="mx-cell"><span class="d"></span>Responsible Gaming</div>
+              <div class="mx-cell"><span class="d"></span>Geolocation Compliance</div>
+              <div class="mx-cell"><span class="d"></span>ISO 13485</div>
+              <div class="mx-cell"><span class="d"></span>Risk Analysis &amp; Release Sign-off</div>
+            </div>
+          </div>
+          <div class="mx-row">
+            <div class="mx-cat">Leadership &amp; Process</div>
+            <div class="mx-cells">
+              <div class="mx-cell"><span class="d"></span>Team Mentorship</div>
+              <div class="mx-cell"><span class="d"></span>Agile &amp; Scrum</div>
+              <div class="mx-cell"><span class="d"></span>Test Strategy &amp; Planning</div>
+              <div class="mx-cell"><span class="d"></span>AI Agent Development</div>
+              <div class="mx-cell"><span class="d"></span>Cross-functional Collaboration</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
