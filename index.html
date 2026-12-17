@@ -540,21 +540,20 @@
     border: 1px solid rgba(244, 237, 224, 0.16);
     border-radius: 999px;
     padding: 8px;
-    box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.55);
     font-family: var(--mono);
-    /* collapsed: parked at bottom-right */
-    transform: translateX(calc(50vw - 100% - 22px));
-    transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
-                bottom 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
-                box-shadow 0.4s ease;
-    will-change: transform, bottom;
+    /* collapsed: parked at bottom-right — motion is transform-only (GPU) */
+    transform: translate(calc(50vw - 100% - 22px), 0);
+    /* leaving docked: close the label first (no delay), then glide back */
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) 0.42s;
+    will-change: transform;
+    backface-visibility: hidden;
   }
   .coverage.on { display: flex; }
-  /* docked: centered in the gap just above the footer, expanded to the CTA */
+  /* docked: centered in the gap above the footer — glide in first, then open */
   .coverage.docked {
-    transform: translateX(-50%);
-    bottom: var(--dock-bottom, 150px);
-    box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.6);
+    transform: translate(-50%, calc(-1 * var(--dock-rise, 120px)));
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) 0s;
   }
   .cov-ring { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
   .cov-ring svg { width: 44px; height: 44px; transform: rotate(-90deg); display: block; }
@@ -570,9 +569,14 @@
   .cov-cta {
     display: flex; align-items: center; gap: 12px;
     max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap;
-    transition: max-width 0.55s ease, opacity 0.4s ease, margin-left 0.4s ease;
+    /* leaving docked: label closes immediately, before the glide */
+    transition: max-width 0.4s ease 0s, opacity 0.3s ease 0s, margin-left 0.4s ease 0s;
   }
-  .coverage.docked .cov-cta { max-width: min(74vw, 380px); margin-left: 14px; opacity: 1; }
+  .coverage.docked .cov-cta {
+    max-width: min(74vw, 380px); margin-left: 14px; opacity: 1;
+    /* entering docked: label opens only after the glide finishes */
+    transition: max-width 0.45s ease 0.5s, opacity 0.35s ease 0.5s, margin-left 0.45s ease 0.5s;
+  }
   .cov-msg { font-size: 12.5px; color: #F4EDE0; }
   .cov-btn {
     font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
@@ -1118,13 +1122,13 @@
       arc.setAttribute('stroke-dasharray', CIRC.toFixed(2));
       cov.classList.add('on');
 
-      // park the docked position in the gap just above the footer
-      function setDockBottom() {
+      // how far up (px) the badge rises from its 22px corner anchor to sit in the gap
+      function setDockRise() {
         var footer = document.querySelector('footer');
         var fh = footer ? footer.offsetHeight : 180;
-        cov.style.setProperty('--dock-bottom', (fh + 30) + 'px');
+        cov.style.setProperty('--dock-rise', (fh + 30 - 22) + 'px');
       }
-      setDockBottom();
+      setDockRise();
 
       // direction-aware hysteresis (px from the bottom of the page):
       // dock as you approach the bottom, release after a short scroll back up.
@@ -1146,7 +1150,7 @@
       }
       function onCov() { if (!cTick) { cTick = true; requestAnimationFrame(covRender); } }
       window.addEventListener('scroll', onCov, { passive: true });
-      window.addEventListener('resize', function () { setDockBottom(); covRender(); });
+      window.addEventListener('resize', function () { setDockRise(); covRender(); });
       covRender();
     }
   })();
