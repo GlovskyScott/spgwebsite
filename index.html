@@ -370,32 +370,72 @@
   .about p { color: var(--muted); max-width: 68ch; margin: 0 0 18px; font-size: 18px; }
   .about p strong { color: var(--heading); font-weight: 600; }
 
-  /* ---------- Skills: coverage matrix ---------- */
-  .matrix { border-top: 1px solid var(--line); }
-  .mx-row {
-    display: grid;
-    grid-template-columns: 230px 1fr;
-    gap: 30px;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--line);
+  /* ---------- Skills: coverflow carousel ---------- */
+  .carousel { position: relative; max-width: 940px; margin: 8px auto 0; }
+  .car-viewport {
+    position: relative; height: 470px;
+    display: flex; align-items: center; justify-content: center;
+    /* clip only sideways so nothing scrolls; let the bottom fade naturally (no hard edge) */
+    overflow-x: clip;
+    overflow-y: visible;
   }
-  .mx-cat {
-    font-family: var(--mono);
-    font-size: 12.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--coral);
-    padding-top: 2px;
+  .car-stage { position: relative; width: 340px; height: 440px; }
+  .car-card {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: var(--cream-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 30px 28px;
+    box-sizing: border-box;
+    color: var(--text);
+    transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+                opacity 0.5s ease, filter 0.5s ease, box-shadow 0.5s ease,
+                background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+    will-change: transform, opacity, filter;
+    backface-visibility: hidden;
+    cursor: pointer;
   }
-  .mx-cells {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-    gap: 11px 20px;
+  .car-card.is-active {
+    background-color: #1B3A31;
+    border-color: rgba(244, 237, 224, 0.16);
+    color: #F4EDE0;
+    cursor: default;
+    /* layered, gradual falloff — no hard shadow edge */
+    box-shadow:
+      0 12px 26px -16px rgba(21, 48, 42, 0.22),
+      0 48px 92px -30px rgba(21, 48, 42, 0.40);
   }
-  .mx-cell { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text); }
-  .mx-cell .d { width: 7px; height: 7px; border-radius: 2px; background: var(--coral); flex-shrink: 0; }
-  @media (max-width: 860px) {
-    .mx-row { grid-template-columns: 1fr; gap: 14px; }
+  .car-card.is-active .car-skills li { color: rgba(244, 237, 224, 0.92); }
+  .car-cat {
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--coral); margin: 0 0 20px;
+  }
+  .car-skills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 11px 16px; }
+  .car-skills li { position: relative; padding-left: 16px; font-size: 14px; color: var(--text); line-height: 1.35; }
+  .car-skills li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 2px; background: var(--coral); }
+  .car-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 40;
+    width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--coral); color: #fff6f1;
+    font-family: var(--display); font-size: 22px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 24px -10px rgba(255, 90, 71, 0.6);
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .car-arrow:hover { background: var(--coral-2); }
+  .car-arrow.prev { left: 0; }
+  .car-arrow.next { right: 0; }
+  .car-arrow.prev:hover { transform: translateY(-50%) translateX(-2px); }
+  .car-arrow.next:hover { transform: translateY(-50%) translateX(2px); }
+  .car-dots { display: flex; justify-content: center; gap: 9px; margin-top: 24px; }
+  .car-dot {
+    width: 9px; height: 9px; border-radius: 999px; border: none; padding: 0; cursor: pointer;
+    background: var(--line-strong); transition: background 0.25s ease, width 0.25s ease;
+  }
+  .car-dot.on { width: 26px; background: var(--coral); }
+  @media (max-width: 560px) {
+    .car-stage { width: 270px; height: 460px; }
+    .car-arrow { width: 40px; height: 40px; font-size: 19px; }
   }
 
   /* ---------- Experience timeline ---------- */
@@ -683,10 +723,10 @@
   <section class="statband" id="statband">
     <div class="wrap">
       <div class="stats">
-        <div class="stat"><div class="num"><span class="pre">12M→</span><span class="count" data-to="100" data-suffix="M">100M</span></div><div class="lab">User base scaled at MyFitnessPal</div></div>
-        <div class="stat"><div class="num"><span class="count" data-to="2000" data-comma data-suffix="+">2,000+</span></div><div class="lab">Test cases authored &amp; maintained</div></div>
-        <div class="stat"><div class="num"><span class="count" data-to="100" data-suffix="%">100%</span></div><div class="lab">API endpoints automated</div></div>
-        <div class="stat"><div class="num"><span class="count" data-to="900" data-suffix="K">900K</span></div><div class="lab">SKUs validated for accuracy</div></div>
+        <div class="stat"><div class="num"><span class="count">12M→100M</span></div><div class="lab">User base scaled at MyFitnessPal</div></div>
+        <div class="stat"><div class="num"><span class="count">2,000+</span></div><div class="lab">Test cases authored &amp; maintained</div></div>
+        <div class="stat"><div class="num"><span class="count">100%</span></div><div class="lab">API endpoints automated</div></div>
+        <div class="stat"><div class="num"><span class="count">900K</span></div><div class="lab">SKUs validated for accuracy</div></div>
       </div>
     </div>
   </section>
@@ -718,68 +758,46 @@
       <div class="wrap">
         <p class="eyebrow">Capabilities</p>
         <h2>Tools &amp; testing.</h2>
-        <div class="matrix">
-          <div class="mx-row">
-            <div class="mx-cat">Automation &amp; Tooling</div>
-            <div class="mx-cells">
-              <div class="mx-cell"><span class="d"></span>Python</div>
-              <div class="mx-cell"><span class="d"></span>Pytest</div>
-              <div class="mx-cell"><span class="d"></span>C#</div>
-              <div class="mx-cell"><span class="d"></span>MSTest</div>
-              <div class="mx-cell"><span class="d"></span>.NET 10</div>
-              <div class="mx-cell"><span class="d"></span>Selenium</div>
-              <div class="mx-cell"><span class="d"></span>Appium</div>
-              <div class="mx-cell"><span class="d"></span>Postman / Newman</div>
-              <div class="mx-cell"><span class="d"></span>Jenkins</div>
-              <div class="mx-cell"><span class="d"></span>Docker</div>
-              <div class="mx-cell"><span class="d"></span>Git</div>
-              <div class="mx-cell"><span class="d"></span>Azure DevOps</div>
-              <div class="mx-cell"><span class="d"></span>JIRA</div>
-              <div class="mx-cell"><span class="d"></span>Zephyr</div>
-              <div class="mx-cell"><span class="d"></span>TestRail</div>
-              <div class="mx-cell"><span class="d"></span>Charles Proxy</div>
-              <div class="mx-cell"><span class="d"></span>SQL</div>
-              <div class="mx-cell"><span class="d"></span>Claude / AI agents</div>
+        <div class="carousel" id="capCarousel" tabindex="0">
+          <button class="car-arrow prev" id="carPrev" aria-label="Previous">‹</button>
+          <div class="car-viewport">
+            <div class="car-stage" id="carStage">
+              <article class="car-card">
+                <div class="car-cat">Automation &amp; Tooling</div>
+                <ul class="car-skills">
+                  <li>Python</li><li>Pytest</li><li>C#</li><li>MSTest</li>
+                  <li>.NET 10</li><li>Selenium</li><li>Appium</li><li>Postman / Newman</li>
+                  <li>Jenkins</li><li>Docker</li><li>Git</li><li>Azure DevOps</li>
+                  <li>JIRA</li><li>Zephyr</li><li>TestRail</li><li>Charles Proxy</li>
+                  <li>SQL</li><li>Claude / AI agents</li>
+                </ul>
+              </article>
+              <article class="car-card">
+                <div class="car-cat">Testing &amp; Platforms</div>
+                <ul class="car-skills">
+                  <li>iOS / Android</li><li>System Integration</li><li>Regression</li><li>Black / Gray Box</li>
+                  <li>Firmware</li><li>API</li><li>Database</li><li>Accessibility</li>
+                  <li>BrowserStack</li><li>Sauce Labs</li><li>Perfecto</li><li>Firebase</li>
+                </ul>
+              </article>
+              <article class="car-card">
+                <div class="car-cat">Regulatory &amp; Compliance</div>
+                <ul class="car-skills">
+                  <li>GLI-33</li><li>KYC &amp; Age Verification</li><li>Responsible Gaming</li>
+                  <li>Geolocation Compliance</li><li>ISO 13485</li><li>Risk Analysis &amp; Release Sign-off</li>
+                </ul>
+              </article>
+              <article class="car-card">
+                <div class="car-cat">Leadership &amp; Process</div>
+                <ul class="car-skills">
+                  <li>Team Mentorship</li><li>Agile &amp; Scrum</li><li>Test Strategy &amp; Planning</li>
+                  <li>AI Agent Development</li><li>Cross-functional Collaboration</li>
+                </ul>
+              </article>
             </div>
           </div>
-          <div class="mx-row">
-            <div class="mx-cat">Testing &amp; Platforms</div>
-            <div class="mx-cells">
-              <div class="mx-cell"><span class="d"></span>iOS / Android</div>
-              <div class="mx-cell"><span class="d"></span>System Integration</div>
-              <div class="mx-cell"><span class="d"></span>Regression</div>
-              <div class="mx-cell"><span class="d"></span>Black / Gray Box</div>
-              <div class="mx-cell"><span class="d"></span>Firmware</div>
-              <div class="mx-cell"><span class="d"></span>API</div>
-              <div class="mx-cell"><span class="d"></span>Database</div>
-              <div class="mx-cell"><span class="d"></span>Accessibility</div>
-              <div class="mx-cell"><span class="d"></span>BrowserStack</div>
-              <div class="mx-cell"><span class="d"></span>Sauce Labs</div>
-              <div class="mx-cell"><span class="d"></span>Perfecto</div>
-              <div class="mx-cell"><span class="d"></span>Firebase</div>
-            </div>
-          </div>
-          <div class="mx-row">
-            <div class="mx-cat">Regulatory &amp; Compliance</div>
-            <div class="mx-cells">
-              <div class="mx-cell"><span class="d"></span>GLI-33</div>
-              <div class="mx-cell"><span class="d"></span>KYC &amp; Age Verification</div>
-              <div class="mx-cell"><span class="d"></span>Responsible Gaming</div>
-              <div class="mx-cell"><span class="d"></span>Geolocation Compliance</div>
-              <div class="mx-cell"><span class="d"></span>ISO 13485</div>
-              <div class="mx-cell"><span class="d"></span>Risk Analysis &amp; Release Sign-off</div>
-            </div>
-          </div>
-          <div class="mx-row">
-            <div class="mx-cat">Leadership &amp; Process</div>
-            <div class="mx-cells">
-              <div class="mx-cell"><span class="d"></span>Team Mentorship</div>
-              <div class="mx-cell"><span class="d"></span>Agile &amp; Scrum</div>
-              <div class="mx-cell"><span class="d"></span>Test Strategy &amp; Planning</div>
-              <div class="mx-cell"><span class="d"></span>AI Agent Development</div>
-              <div class="mx-cell"><span class="d"></span>Cross-functional Collaboration</div>
-            </div>
-          </div>
+          <button class="car-arrow next" id="carNext" aria-label="Next">›</button>
+          <div class="car-dots" id="carDots"></div>
         </div>
       </div>
     </section>
@@ -1037,35 +1055,33 @@
       }
     }
 
-    /* ---- Count-up stats ---- */
+    /* ---- Stat numbers: text-decode on first scroll into view ---- */
     var band = document.getElementById('statband');
     if (band) {
       var counts = [].slice.call(band.querySelectorAll('.count'));
-      function fmt(v, el) {
-        var out = el.hasAttribute('data-comma')
-          ? Math.round(v).toLocaleString('en-US')
-          : String(Math.round(v));
-        return out + (el.getAttribute('data-suffix') || '');
+      counts.forEach(function (el) { el.dataset.final = el.textContent; });
+      var DECODE_SET = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789/<>#*%';
+      function decode(el, duration) {
+        var finalText = el.dataset.final, n = finalText.length, start = null;
+        function frame(now) {
+          if (start === null) start = now;
+          var t = Math.min((now - start) / duration, 1);
+          var out = '';
+          for (var i = 0; i < n; i++) {
+            var ch = finalText[i];
+            if (ch === ' ') { out += ' '; continue; }
+            var reveal = (i / n) * 0.7 + 0.15;
+            out += (t >= reveal) ? ch : DECODE_SET[(Math.random() * DECODE_SET.length) | 0];
+          }
+          el.textContent = out;
+          if (t < 1) requestAnimationFrame(frame); else el.textContent = finalText;
+        }
+        requestAnimationFrame(frame);
       }
       function run() {
         band.classList.add('in');
-        if (rm) {
-          counts.forEach(function (el) { el.textContent = fmt(+el.getAttribute('data-to'), el); });
-          return;
-        }
-        counts.forEach(function (el) {
-          var to = +el.getAttribute('data-to'), dur = 1100, start = null;
-          el.textContent = fmt(0, el);
-          function step(ts) {
-            if (!start) start = ts;
-            var t = Math.min((ts - start) / dur, 1);
-            var e = 1 - Math.pow(1 - t, 3);
-            el.textContent = fmt(to * e, el);
-            if (t < 1) requestAnimationFrame(step);
-            else el.textContent = fmt(to, el);
-          }
-          requestAnimationFrame(step);
-        });
+        if (rm) { counts.forEach(function (el) { el.textContent = el.dataset.final; }); return; }
+        counts.forEach(function (el, i) { setTimeout(function () { decode(el, 1100); }, i * 100); });
       }
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (es) {
@@ -1152,6 +1168,71 @@
       window.addEventListener('scroll', onCov, { passive: true });
       window.addEventListener('resize', function () { setDockRise(); covRender(); });
       covRender();
+    }
+
+    /* ---- Capabilities coverflow carousel ---- */
+    var car = document.getElementById('capCarousel');
+    if (car) {
+      var stage = document.getElementById('carStage');
+      var cards = [].slice.call(stage.querySelectorAll('.car-card'));
+      var n = cards.length;
+      var active = 0;
+      var dotsWrap = document.getElementById('carDots');
+      cards.forEach(function (_, i) {
+        var d = document.createElement('button');
+        d.className = 'car-dot';
+        d.setAttribute('aria-label', 'Show capability ' + (i + 1));
+        d.addEventListener('click', function () { go(i); });
+        dotsWrap.appendChild(d);
+      });
+      var dots = [].slice.call(dotsWrap.children);
+
+      function sideOffset() {
+        return Math.min(165, Math.max(120, car.offsetWidth * 0.2));
+      }
+      function render() {
+        var off = sideOffset();
+        cards.forEach(function (card, i) {
+          var rel = i - active;
+          if (rel > n / 2) rel -= n;
+          if (rel < -n / 2) rel += n;
+          // keep every state's filter the same shape (blur + grayscale) so it
+          // interpolates smoothly instead of snapping on/off (no flash)
+          var t = 0, s = 0.7, o = 0, f = 'blur(6px) grayscale(0.6)', z = 10, pe = 'none';
+          if (rel === 0) { t = 0; s = 1; o = 1; f = 'blur(0px) grayscale(0)'; z = 30; pe = 'auto'; }
+          else if (rel === 1) { t = off; s = 0.82; o = 0.5; f = 'blur(4px) grayscale(0.5)'; z = 20; pe = 'auto'; }
+          else if (rel === -1) { t = -off; s = 0.82; o = 0.5; f = 'blur(4px) grayscale(0.5)'; z = 20; pe = 'auto'; }
+          card.style.transform = 'translateX(' + t + 'px) scale(' + s + ')';
+          card.style.opacity = o;
+          card.style.filter = f;
+          card.style.zIndex = z;
+          card.style.pointerEvents = pe;
+          card.classList.toggle('is-active', rel === 0);
+        });
+        dots.forEach(function (d, i) { d.classList.toggle('on', i === active); });
+      }
+      function go(i) { active = ((i % n) + n) % n; render(); }
+      function next() { go(active + 1); }
+      function prev() { go(active - 1); }
+
+      document.getElementById('carNext').addEventListener('click', next);
+      document.getElementById('carPrev').addEventListener('click', prev);
+      cards.forEach(function (card, i) {
+        card.addEventListener('click', function () { if (i !== active) go(i); });
+      });
+      car.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { prev(); } else if (e.key === 'ArrowRight') { next(); }
+      });
+      var sx = null;
+      stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener('touchend', function (e) {
+        if (sx === null) return;
+        var dx = e.changedTouches[0].clientX - sx;
+        if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
+        sx = null;
+      }, { passive: true });
+      window.addEventListener('resize', render);
+      render();
     }
   })();
   </script>
